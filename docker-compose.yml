@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: djlib
+      POSTGRES_USER: djlib
+      POSTGRES_PASSWORD: djlib
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U djlib"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DJLIB_DATABASE_URL: postgresql+psycopg://djlib:djlib@postgres:5432/djlib
+      DJLIB_AUTO_CREATE_SCHEMA: "true"
+      DJLIB_REQUIRE_AUTH: "true"
+      DJLIB_ENFORCE_PLAN_LIMITS: "true"
+      DJLIB_SPOTIFY_IMPORT_RUN_SYNC: "true"
+      DJLIB_CORS_ORIGINS: http://localhost:3000,http://localhost:5173,http://localhost
+      DJLIB_APP_PUBLIC_URL: http://localhost
+      DJLIB_STRIPE_TRIAL_DAYS: "14"
+      DJLIB_SENTRY_DSN: ""
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./music:/music:ro
+      - ./exports:/app/exports
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: ["djlib-worker", "run", "--poll-seconds", "2"]
+    environment:
+      DJLIB_DATABASE_URL: postgresql+psycopg://djlib:djlib@postgres:5432/djlib
+      DJLIB_AUTO_CREATE_SCHEMA: "true"
+      DJLIB_COMMUNITY_TRACK_ANALYSIS_ENABLED: "true"
+    volumes:
+      - ./music:/music:ro
+      - ./exports:/app/exports
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  sync-scheduler:
+    build: .
+    command: ["sh", "-c", "while true; do djlib-worker sync-spotify; sleep 3600; done"]
+    environment:
+      DJLIB_DATABASE_URL: postgresql+psycopg://djlib:djlib@postgres:5432/djlib
+      DJLIB_AUTO_CREATE_SCHEMA: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:

@@ -1,0 +1,2 @@
+path,title,artist,album,genre,bpm,key,duration_seconds
+./audio/example.mp3,Example Track,Example Artist,Example Album,House,124,8A,360

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DJ Library Desktop</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+      input, button { padding: 0.5rem 0.75rem; margin: 0.25rem 0; }
+      button { cursor: pointer; }
+      #log { white-space: pre-wrap; background: #111827; padding: 1rem; border-radius: 8px; min-height: 120px; }
+      .row { margin-bottom: 1rem; }
+      label { display: block; margin-bottom: 0.25rem; color: #94a3b8; }
+    </style>
+  </head>
+  <body>
+    <h1>DJ Library Desktop</h1>
+    <p>Scan local folders (including nested artist/album folders), analyze tracks on-device, and sync metadata to your SaaS catalog.</p>
+
+    <div class="row">
+      <label for="apiUrl">API URL</label>
+      <input id="apiUrl" type="text" value="http://127.0.0.1:8000" style="width: 100%" />
+    </div>
+    <div class="row">
+      <label for="token">JWT token</label>
+      <input id="token" type="password" placeholder="From /api/v1/auth/login" style="width: 100%" />
+    </div>
+    <div class="row">
+      <label>
+        <input id="recursive" type="checkbox" checked />
+        Scan subfolders recursively (artist/album folders)
+      </label>
+    </div>
+    <div class="row">
+      <button id="pick">Choose folders</button>
+      <button id="sync">Scan &amp; sync</button>
+    </div>
+    <div class="row">
+      <strong>Selected folders</strong>
+      <ul id="folders"></ul>
+    </div>
+    <div id="log"></div>
+
+    <script>
+      const folders = []
+      const foldersEl = document.getElementById('folders')
+      const logEl = document.getElementById('log')
+
+      function log(message) {
+        logEl.textContent += `${message}\n`
+      }
+
+      document.getElementById('pick').addEventListener('click', async () => {
+        const picked = await window.djDesktop.pickFolders()
+        folders.splice(0, folders.length, ...picked)
+        foldersEl.innerHTML = folders.map((f) => `<li>${f}</li>`).join('')
+      })
+
+      document.getElementById('sync').addEventListener('click', async () => {
+        logEl.textContent = ''
+        if (!folders.length) {
+          log('Pick at least one folder first.')
+          return
+        }
+        const payload = {
+          api_url: document.getElementById('apiUrl').value,
+          token: document.getElementById('token').value,
+          folders,
+          recursive: document.getElementById('recursive').checked,
+        }
+        log('Starting sync...')
+        try {
+          const result = await window.djDesktop.runSync(payload)
+          log(JSON.stringify(result, null, 2))
+        } catch (err) {
+          log(`Error: ${err.message}`)
+        }
+      })
+    </script>
+  </body>
+</html>

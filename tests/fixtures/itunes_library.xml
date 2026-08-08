@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Tracks</key>
+  <dict>
+    <key>1</key>
+    <dict>
+      <key>Track ID</key>
+      <integer>1</integer>
+      <key>Name</key>
+      <string>Test Track</string>
+      <key>Artist</key>
+      <string>Test Artist</string>
+      <key>Album</key>
+      <string>Test Album</string>
+      <key>Genre</key>
+      <string>Techno</string>
+      <key>BPM</key>
+      <integer>128</integer>
+      <key>Total Time</key>
+      <integer>180000</integer>
+      <key>Location</key>
+      <string>file:///tmp/test.mp3</string>
+      <key>Persistent ID</key>
+      <string>ABC123DEF456</string>
+      <key>Kind</key>
+      <string>MPEG audio file</string>
+    </dict>
+    <key>2</key>
+    <dict>
+      <key>Track ID</key>
+      <integer>2</integer>
+      <key>Name</key>
+      <string>Streaming Track</string>
+      <key>Kind</key>
+      <string>Apple Music AAC audio file</string>
+    </dict>
+  </dict>
+</dict>
+</plist>

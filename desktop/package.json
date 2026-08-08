@@ -1,0 +1,14 @@
+{
+  "name": "dj-library-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Desktop companion for local track analysis and SaaS sync",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}

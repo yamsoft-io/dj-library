@@ -1,0 +1,3 @@
+[console_scripts]
+djlib = dj_library.adapters.inbound.cli:app
+djlib-worker = dj_library.adapters.inbound.worker:app
